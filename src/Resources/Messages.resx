@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Startup" xml:space="preserve">
+    <value>Enter an expression. Type help for commands, use ↑/↓ for history, or type exit or quit to close zcalc.</value>
+  </data>
+  <data name="InvalidArguments" xml:space="preserve">
+    <value>Use --lang ja or --lang en to select the interface language.</value>
+  </data>
+  <data name="InvalidBase" xml:space="preserve">
+    <value>Use base 2, base 8, base 10, or base 16 to select the output base.</value>
+  </data>
+  <data name="DivisionByZero" xml:space="preserve">
+    <value>The divisor cannot be zero.</value>
+  </data>
+  <data name="Overflow" xml:space="preserve">
+    <value>The number is outside the calculator’s supported range.</value>
+  </data>
+  <data name="UnknownFunction" xml:space="preserve">
+    <value>Unsupported function ({0}).</value>
+  </data>
+  <data name="InvalidSqrt" xml:space="preserve">
+    <value>The argument to sqrt must be zero or greater.</value>
+  </data>
+  <data name="InvalidLog" xml:space="preserve">
+    <value>The argument to log must be greater than zero.</value>
+  </data>
+  <data name="NestingLimit" xml:space="preserve">
+    <value>Parentheses are nested too deeply.</value>
+  </data>
+  <data name="InvalidRadixDigit" xml:space="preserve">
+    <value>The digit at position {0} is invalid in base {1}.</value>
+  </data>
+  <data name="InvalidExpression" xml:space="preserve">
+    <value>Invalid expression near position {0}.</value>
+  </data>
+  <data name="BitwiseIntegerOnly" xml:space="preserve">
+    <value>Bitwise operators require integer operands.</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Enter an expression and press Enter to evaluate it.
+
+Calculations
+  + - * / %          Arithmetic and remainder. % has the same precedence as * and /.
+  ( )                Group expressions. Example: (2 + 3) * 4
+  &amp; | ^ ~            Integer bitwise operators (AND, OR, XOR, NOT)
+  sqrt(x)            Square root (x must be zero or greater)
+  sin(x), cos(x), tan(x)
+                     Sine, cosine, and tangent (x is in radians)
+  log(x)             Base-10 logarithm (x must be greater than zero)
+
+Dates and times
+  #2026/1/1# + #01:30#
+  #2026-12-23 11:00# - #2026-12-23 09:30#
+  Use #...# or ##...##. Time-only values represent durations.
+
+Number bases
+  0b, 0o, 0x         Binary, octal, and hexadecimal input. Example: 0b1010 + 0xF
+  base 2, base 8, base 16
+                     Switch output to binary, octal, or hexadecimal.
+  base 10            Restore decimal output (28 significant digits).
+
+Controls
+  ↑ / ↓              Browse expression history
+  ← / →              Move the cursor within an expression
+  F2                 Insert the last successful result at the cursor. Numbers use full decimal precision.
+  Backspace / Delete Remove the character before / at the cursor
+  help               Show this help
+  exit / quit        Quit</value>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>The history file could not be read or updated. You can still use the calculator.</value>
+  </data>
+  <data name="UndefinedTangent" xml:space="preserve">
+    <value>Tangent is undefined at this angle.</value>
+  </data>
+  <data name="InvalidTemporalLiteral" xml:space="preserve">
+    <value>Invalid date or duration. Use YYYY-MM-DD, YYYY/M/D, YYYY-MM-DD HH:mm[:ss], or [days.]HH:mm[:ss].</value>
+  </data>
+  <data name="InvalidTemporalOperation" xml:space="preserve">
+    <value>Use + or - with durations, or subtract one date or date-time from another.</value>
+  </data>
+</root>

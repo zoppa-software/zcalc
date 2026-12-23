@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="Startup" xml:space="preserve">
+    <value>数式を入力してください。help で使い方、↑↓で履歴、exit または quit で終了します。</value>
+  </data>
+  <data name="InvalidArguments" xml:space="preserve">
+    <value>起動オプションは --lang ja または --lang en を指定してください。</value>
+  </data>
+  <data name="InvalidBase" xml:space="preserve">
+    <value>表示する進数は base 2、base 8、base 10、base 16 で指定してください。</value>
+  </data>
+  <data name="DivisionByZero" xml:space="preserve">
+    <value>0 を除数に指定することはできません。</value>
+  </data>
+  <data name="Overflow" xml:space="preserve">
+    <value>数値が計算できる範囲を超えています。</value>
+  </data>
+  <data name="UnknownFunction" xml:space="preserve">
+    <value>未対応の関数です ({0})。</value>
+  </data>
+  <data name="InvalidSqrt" xml:space="preserve">
+    <value>sqrt の引数は 0 以上にしてください。</value>
+  </data>
+  <data name="InvalidLog" xml:space="preserve">
+    <value>log の引数は 0 より大きくしてください。</value>
+  </data>
+  <data name="NestingLimit" xml:space="preserve">
+    <value>括弧の入れ子が深すぎます。</value>
+  </data>
+  <data name="InvalidRadixDigit" xml:space="preserve">
+    <value>{0} 文字目の数字は {1} 進数で使えません。</value>
+  </data>
+  <data name="InvalidExpression" xml:space="preserve">
+    <value>数式の {0} 文字目付近に誤りがあります。</value>
+  </data>
+  <data name="BitwiseIntegerOnly" xml:space="preserve">
+    <value>ビット論理演算には整数を指定してください。</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>数式を入力して Enter を押すと計算します。
+
+計算
+  + - * / %          四則演算と剰余。% は * / と同じ優先順位
+  ( )                計算順序を指定。例: (2 + 3) * 4
+  &amp; | ^ ~            整数のビット演算（AND、OR、XOR、NOT）
+  sqrt(x)            平方根（x は 0 以上）
+  sin(x), cos(x), tan(x)
+                     サイン、コサイン、タンジェント（x はラジアン）
+  log(x)             常用対数（底 10、x は 0 より大きい値）
+
+日付と時間
+  #2026/1/1# + #01:30#
+  #2026-12-23 11:00# - #2026-12-23 09:30#
+  #...# または ##...## で囲みます。時刻だけの値は経過時間として扱います。
+
+進数
+  0b、0o、0x        2進、8進、16進の入力。例: 0b1010 + 0xF
+  base 2, base 8, base 16
+                     結果の表示を2進、8進、16進に切り替え
+  base 10            10進表示に戻す（有効数字28桁）
+
+操作
+  ↑ / ↓              数式の履歴を移動
+  ← / →              数式内のカーソルを移動
+  F2                 前回の計算結果をカーソル位置に挿入。数値は内部精度の10進数
+  Backspace / Delete カーソルの左側／位置の文字を削除
+  help               このヘルプを表示
+  exit / quit        終了</value>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>履歴ファイルを読み込み、または更新できませんでした。計算は続けられます。</value>
+  </data>
+  <data name="UndefinedTangent" xml:space="preserve">
+    <value>この角度のタンジェントは定義されません。</value>
+  </data>
+  <data name="InvalidTemporalLiteral" xml:space="preserve">
+    <value>日付または時間の形式が正しくありません。YYYY-MM-DD、YYYY/M/D、YYYY-MM-DD HH:mm[:ss]、[日数.]HH:mm[:ss] を指定してください。</value>
+  </data>
+  <data name="InvalidTemporalOperation" xml:space="preserve">
+    <value>経過時間の加算・減算、または日付・日時同士の減算を指定してください。</value>
+  </data>
+</root>
