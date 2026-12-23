@@ -2,7 +2,7 @@
 
 ## プロジェクト構成
 
-`src/` にコンソールアプリのプロジェクトがあります。`View/` が端末入出力、`ViewModel/` がコマンドと計算状態、`Model/` が数式の評価・数値演算・履歴保存を担当します。`src/Resources/` に英語と日本語の画面メッセージがあります。利用手順は [READ_ME.md](READ_ME.md)、実装の詳細は [Design_doc.md](Design_doc.md) を参照してください。
+`src/` にコンソールアプリのプロジェクトがあります。`View/` が端末入出力、`ViewModel/` がコマンドと計算状態、`Model/` が数式の評価・数値演算・履歴保存を担当します。`src/Resources/` に英語と日本語の画面メッセージがあります。利用手順は [README.md](README.md)、実装の詳細は [Design_doc.md](Design_doc.md) を参照してください。
 
 ## ビルド・テスト・ローカル開発
 

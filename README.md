@@ -1,5 +1,7 @@
 # zcalc
 
+[English](README.en.md)
+
 zcalc は .NET 10 で動くコンソール電卓です。日本語と英語の画面表示に対応しています。
 
 ## 起動
