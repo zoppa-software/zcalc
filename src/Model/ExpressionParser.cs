@@ -146,7 +146,7 @@ internal sealed class ExpressionParser(string expression)
         }
 
         string name = expression[start..position].ToLowerInvariant();
-        if (name is not ("sqrt" or "sin" or "cos" or "tan" or "log"))
+        if (name is not ("sqrt" or "sin" or "cos" or "tan" or "log" or "weekday"))
         {
             throw new FormatException(Messages.Get("UnknownFunction", name));
         }
@@ -156,7 +156,13 @@ internal sealed class ExpressionParser(string expression)
             throw InvalidExpression();
         }
 
-        CalculatorNumber argument = ReadParenthesizedExpression(depth).RequireNumber();
+        ExpressionValue value = ReadParenthesizedExpression(depth);
+        if (name == "weekday")
+        {
+            return value.GetWeekday();
+        }
+
+        CalculatorNumber argument = value.RequireNumber();
         return name switch
         {
             "sqrt" when argument.Sign < 0 => throw new FormatException(Messages.Get("InvalidSqrt")),

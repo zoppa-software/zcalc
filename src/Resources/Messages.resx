@@ -55,6 +55,7 @@ Calculations
   log(x)             Base-10 logarithm (x must be greater than zero)
 
 Dates and times
+  weekday(x)         Day of the week for a date or date-time (Monday = 1, Sunday = 7)
   #2026/1/1# + #01:30#
   #2026-12-23 11:00# - #2026-12-23 09:30#
   Use #...# or ##...##. Time-only values represent durations.
@@ -84,5 +85,8 @@ Controls
   </data>
   <data name="InvalidTemporalOperation" xml:space="preserve">
     <value>Use + or - with durations, or subtract one date or date-time from another.</value>
+  </data>
+  <data name="InvalidWeekdayArgument" xml:space="preserve">
+    <value>weekday requires a date or date-time.</value>
   </data>
 </root>

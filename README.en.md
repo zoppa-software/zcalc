@@ -33,7 +33,7 @@ Type an expression and press Enter. Use Left and Right to move the cursor, Backs
 
 Use `0b`, `0o`, and `0x` for binary, octal, and hexadecimal input. Use `base 2`, `base 8`, `base 16`, or `base 10` to change the output base. Decimal output is rounded to 28 significant digits. For other bases, a trailing `…` means that more fractional digits exist.
 
-History persists across sessions and includes expressions submitted through standard input. The history file is stored at `%LOCALAPPDATA%/ZCalc/history.txt` on Windows and `${XDG_DATA_HOME:-$HOME/.local/share}/ZCalc/history.txt` on Linux.
+The 30 most recent expressions are saved across sessions, including expressions submitted through standard input. The history file is stored at `%LOCALAPPDATA%/ZCalc/history.txt` on Windows and `${XDG_DATA_HOME:-$HOME/.local/share}/ZCalc/history.txt` on Linux.
 
 You can also run expressions and commands one line at a time through standard input.
 
@@ -62,3 +62,5 @@ Dates also accept slash-separated years, months, and days, as in `#2026/1/1#` or
 | `#09:30# - #11:00#` | `-01:30:00` |
 
 You can add or subtract a duration from a date or date-time, subtract two dates or date-times, and add or subtract durations. A duration of at least 24 hours in magnitude includes a day count followed by a period before the hours. Date and time output formats are independent of the `base` setting.
+
+Use `weekday(#2026/1/1#)` to get the day of the week for a date or date-time. Monday is `1` and Sunday is `7`. This example returns `4` for Thursday.

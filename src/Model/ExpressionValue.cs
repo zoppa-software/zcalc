@@ -45,6 +45,17 @@ internal readonly struct ExpressionValue
         throw new FormatException(Messages.Get("InvalidTemporalLiteral"));
     }
 
+    public CalculatorNumber GetWeekday()
+    {
+        if (dateTime is not DateTime date)
+        {
+            throw new FormatException(Messages.Get("InvalidWeekdayArgument"));
+        }
+
+        int weekday = ((int)date.DayOfWeek + 6) % 7 + 1;
+        return CalculatorNumber.FromRatio(weekday, 1);
+    }
+
     public CalculatorNumber RequireNumber() =>
         dateTime.HasValue || duration.HasValue ? throw InvalidTemporalOperation() : number;
 

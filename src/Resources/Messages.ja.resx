@@ -55,6 +55,7 @@
   log(x)             常用対数（底 10、x は 0 より大きい値）
 
 日付と時間
+  weekday(x)         日付・日時の曜日（月曜 = 1、日曜 = 7）
   #2026/1/1# + #01:30#
   #2026-12-23 11:00# - #2026-12-23 09:30#
   #...# または ##...## で囲みます。時刻だけの値は経過時間として扱います。
@@ -84,5 +85,8 @@
   </data>
   <data name="InvalidTemporalOperation" xml:space="preserve">
     <value>経過時間の加算・減算、または日付・日時同士の減算を指定してください。</value>
+  </data>
+  <data name="InvalidWeekdayArgument" xml:space="preserve">
+    <value>weekday には日付または日時を指定してください。</value>
   </data>
 </root>
