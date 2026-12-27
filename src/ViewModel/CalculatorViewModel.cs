@@ -60,7 +60,7 @@ internal sealed class CalculatorViewModel
     public CalculatorResponse Evaluate(string line)
     {
         try {
-            ExpressionValue result = ExpressionParser.Evaluate(line);
+            ExpressionValue result = ExpressionParser.Evaluate(line, previousResult);
             string output = result.Format(outputRadix, precision);
             previousResult = result;
             return new(Output: output);

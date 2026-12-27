@@ -119,9 +119,9 @@ internal readonly struct ExpressionValue
         _ => throw InvalidTemporalOperation(),
     };
 
-    public ExpressionValue Apply(char operation, ExpressionValue right)
+    public ExpressionValue Apply(string operation, ExpressionValue right)
     {
-        if (operation == '+') {
+        if (operation == "+") {
             switch (dateTime, duration, right.dateTime, right.duration) {
                 case (DateTime date, _, _, TimeSpan span):
                     return AddTicks(date, span.Ticks);
@@ -132,7 +132,7 @@ internal readonly struct ExpressionValue
             }
         }
 
-        if (operation == '-') {
+        if (operation == "-") {
             switch (dateTime, duration, right.dateTime, right.duration) {
                 case (DateTime left, _, DateTime rightDate, _):
                     return new(left - rightDate);
@@ -146,17 +146,22 @@ internal readonly struct ExpressionValue
         CalculatorNumber leftNumber = RequireNumber();
         CalculatorNumber rightNumber = right.RequireNumber();
         return operation switch {
-            '+' => leftNumber + rightNumber,
-            '-' => leftNumber - rightNumber,
-            '*' => leftNumber * rightNumber,
-            '/' => leftNumber / rightNumber,
-            '%' => leftNumber % rightNumber,
-            '&' => leftNumber & rightNumber,
-            '^' => leftNumber ^ rightNumber,
-            '|' => leftNumber | rightNumber,
+            "+" => leftNumber + rightNumber,
+            "-" => leftNumber - rightNumber,
+            "*" => leftNumber * rightNumber,
+            "/" => leftNumber / rightNumber,
+            "%" => leftNumber % rightNumber,
+            "&" => leftNumber & rightNumber,
+            "^" => leftNumber ^ rightNumber,
+            "|" => leftNumber | rightNumber,
+            "<<" => CalculatorNumber.Shift(leftNumber, rightNumber, left: true),
+            ">>" => CalculatorNumber.Shift(leftNumber, rightNumber, left: false),
+            "**" => CalculatorNumber.Power(leftNumber, rightNumber),
             _ => throw new ArgumentOutOfRangeException(nameof(operation)),
         };
     }
+
+    public ExpressionValue ForReuse() => samples is null ? this : new(number);
 
     public string Format(int radix, int precision = CalculatorNumber.DefaultPrecision)
     {

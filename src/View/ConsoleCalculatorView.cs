@@ -112,6 +112,18 @@ internal static class ConsoleCalculatorView
         while (true) {
             ConsoleKeyInfo key = Console.ReadKey(intercept: true);
             switch (key.Key) {
+                case ConsoleKey.R when (key.Modifiers & ConsoleModifiers.Control) != 0:
+                    string? match = SearchHistory();
+                    displayed = 0;
+                    if (match is not null) {
+                        index = history.Count;
+                        ReplaceInput(match, match.Length);
+                    }
+                    else {
+                        Redraw();
+                    }
+
+                    break;
                 case ConsoleKey.Enter:
                     Console.WriteLine();
                     return input.ToString();
@@ -158,13 +170,83 @@ internal static class ConsoleCalculatorView
                     break;
                 default:
                     // 数式で使う半角文字だけを表示し、制御キーは無視する。
-                    if (char.IsAsciiLetterOrDigit(key.KeyChar) || " +-*/%&|^~().#:,".Contains(key.KeyChar)) {
+                    if (IsExpressionCharacter(key.KeyChar)) {
                         input.Insert(cursor, key.KeyChar);
                         cursor++;
                         Redraw();
                     }
 
                     break;
+            }
+        }
+
+        string? SearchHistory()
+        {
+            Console.WriteLine();
+            var query = new StringBuilder();
+            int matchIndex = FindMatch(history.Count);
+            string label = Messages.Get("HistorySearchPrompt");
+            int previousWidth = 0;
+
+            while (true) {
+                string match = matchIndex < 0 ? Messages.Get("HistoryNoMatch") : history[matchIndex];
+                string status = $"{label} {query} > {match}";
+                int capacity = Math.Max(1, Console.WindowWidth - 1);
+                int width = 0;
+                int length = 0;
+                foreach (char c in status) {
+                    // 検索語は半角、ラベルには全角の日本語を使用する。
+                    int columns = char.IsAscii(c) ? 1 : 2;
+                    if (width + columns > capacity) {
+                        break;
+                    }
+
+                    length++;
+                    width += columns;
+                }
+
+                string visible = new(status[..length].Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+                int erase = Math.Max(0, Math.Min(previousWidth, capacity) - width);
+                Console.Write($"\r{visible}{new string(' ', erase)}");
+                previousWidth = width;
+
+                ConsoleKeyInfo key = Console.ReadKey(intercept: true);
+                switch (key.Key) {
+                    case ConsoleKey.Escape:
+                        Console.WriteLine();
+                        return null;
+                    case ConsoleKey.Enter when matchIndex >= 0:
+                        Console.WriteLine();
+                        return match;
+                    case ConsoleKey.R when (key.Modifiers & ConsoleModifiers.Control) != 0:
+                        int older = FindMatch(matchIndex);
+                        if (older >= 0) {
+                            matchIndex = older;
+                        }
+                        break;
+                    case ConsoleKey.Backspace when query.Length > 0:
+                        query.Length--;
+                        matchIndex = FindMatch(history.Count);
+                        break;
+                    default:
+                        if (IsExpressionCharacter(key.KeyChar)) {
+                            query.Append(key.KeyChar);
+                            matchIndex = FindMatch(history.Count);
+                        }
+                        break;
+                }
+            }
+
+            int FindMatch(int before)
+            {
+                string term = query.ToString();
+                for (int i = before - 1; i >= 0; i--) {
+                    if (history[i].Contains(term, StringComparison.OrdinalIgnoreCase)) {
+                        return i;
+                    }
+                }
+
+                return -1;
             }
         }
 
@@ -200,4 +282,7 @@ internal static class ConsoleCalculatorView
             displayed = visible;
         }
     }
+
+    private static bool IsExpressionCharacter(char c) =>
+        char.IsAsciiLetterOrDigit(c) || " +-*/%&|^~().#:,<>".Contains(c);
 }

@@ -2,14 +2,18 @@
 root       = ? ws ?, expression;
 expression = xor, { orOp, ? ws ?, xor };
 xor        = and, { xorOp, ? ws ?, and };
-and        = sum, { andOp, ? ws ?, sum };
+and        = shift, { andOp, ? ws ?, shift };
+shift      = sum, { shiftOp, ? ws ?, sum };
 sum        = product, { addOp, ? ws ?, product };
-product    = operand, { mulOp, ? ws ?, operand };
-operand    = { prefix, ? ws ? }, (group | random | call | temporal | radix | decimal), ? ws ?;
+product    = power, { mulOp, ? ws ?, power };
+power      = operand, { powerOp, ? ws ?, operand };
+operand    = { prefix, ? ws ? }, (group | random | call | answer | temporal | radix | decimal), ? ws ?;
 orOp       = '|';
 xorOp      = '^';
 andOp      = '&';
 addOp      = '+' | '-';
+shiftOp    = '<<' | '>>';
+powerOp    = '**';
 mulOp      = '*' | '/' | '%';
 prefix     = '+' | '-' | '~';
 
@@ -21,7 +25,9 @@ random     = randName, ? ws ?, '(',
              ? ws ?, expression, ',', ? ws ?, expression,
              [ ',', ? ws ?, expression, [ ',', ? ws ?, expression ] ], ')';
 
-decimal    = ? digits ?, [ '.', [ ? digits ? ] ] | '.', ? digits ?;
+answer     = ('a'|'A'), ('n'|'N'), ('s'|'S');
+decimal    = (? digits ?, [ '.', [ ? digits ? ] ] | '.', ? digits ?), [ exponent ];
+exponent   = ('e'|'E'), [ addOp ], ? digits ?;
 radix      = '0', ('b'|'B'|'o'|'O'|'x'|'X'),
              ( ? alnum ?, [ '.', [ ? alnum ? ] ] | '.', ? alnum ? );
 temporal   = '##', ? literal ?, '##' | '#', ? literal ?, '#';

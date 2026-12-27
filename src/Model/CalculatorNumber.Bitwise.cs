@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace ZCalc.Model;
 
 internal readonly partial struct CalculatorNumber
@@ -23,6 +25,27 @@ internal readonly partial struct CalculatorNumber
         }
 
         return new CalculatorNumber(result);
+    }
+
+    public static CalculatorNumber Shift(CalculatorNumber value, CalculatorNumber count, bool left)
+    {
+        BigInteger integer = value.AsInteger("BitwiseIntegerOnly");
+        BigInteger distance = count.AsInteger("InvalidShiftCount");
+        if (distance.Sign < 0) {
+            throw new FormatException(Messages.Get("InvalidShiftCount"));
+        }
+
+        // 表現可能な整数のビット長を超えるシフトは実行前に処理する。
+        if (distance >= (Half / Scale).GetBitLength()) {
+            if (left && !integer.IsZero) {
+                throw new OverflowException();
+            }
+
+            return FromRatio(integer.Sign < 0 ? -1 : 0, 1);
+        }
+
+        int shift = (int)distance;
+        return FromRatio(left ? integer << shift : integer >> shift, 1);
     }
 
     private void RequireInteger()

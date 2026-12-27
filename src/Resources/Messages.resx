@@ -52,6 +52,10 @@ Calculations
   + - * / %          Arithmetic and remainder. % has the same precedence as * and /.
   ( )                Group expressions. Example: (2 + 3) * 4
   &amp; | ^ ~            Integer bitwise operators (AND, OR, XOR, NOT)
+  **                 Power with an integer exponent (-1000 to 1000), evaluated right to left.
+  &lt;&lt; &gt;&gt;              Integer shifts. Right shift preserves the sign.
+  1.2e-12            Scientific notation for decimal input.
+  ans                Last successful result at full precision.
   sqrt(x)            Square root (x must be zero or greater)
   sin(x), cos(x), tan(x)
                      Sine, cosine, and tangent (x is in radians)
@@ -75,6 +79,7 @@ Number bases
 Controls
   ↑ / ↓              Browse expression history
   ← / →              Move the cursor within an expression
+  Ctrl+R             Search history. Repeat for older matches. Enter recalls, Esc cancels.
   F2                 Insert the last successful result at the cursor. Numbers use full decimal precision.
   Backspace / Delete Remove the character before / at the cursor
   help               Show this help
@@ -106,5 +111,20 @@ Controls
   </data>
   <data name="MultipleRandomValues" xml:space="preserve">
     <value>Use a count of 1 to use rand in a calculation.</value>
+  </data>
+  <data name="MissingAnswer" xml:space="preserve">
+    <value>No successful result is available for ans.</value>
+  </data>
+  <data name="InvalidShiftCount" xml:space="preserve">
+    <value>The shift count must be a nonnegative integer.</value>
+  </data>
+  <data name="InvalidPowerExponent" xml:space="preserve">
+    <value>The power exponent must be an integer from -1000 to 1000.</value>
+  </data>
+  <data name="HistorySearchPrompt" xml:space="preserve">
+    <value>History search</value>
+  </data>
+  <data name="HistoryNoMatch" xml:space="preserve">
+    <value>No match</value>
   </data>
 </root>

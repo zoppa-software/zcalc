@@ -6,6 +6,16 @@ namespace ZCalc.Tests;
 public class ExpressionParserTests
 {
     [Theory]
+    [InlineData("5e63")]
+    [InlineData("1e99999999999999999999")]
+    [InlineData("1 << 1e63")]
+    [InlineData("2 ** 300")]
+    public void Evaluate_RejectsOverflow(string expression)
+    {
+        Assert.Throws<OverflowException>(() => ExpressionParser.Evaluate(expression));
+    }
+
+    [Theory]
     [InlineData("2*(3+4)", "14")]
     [InlineData("  12 +  3 * - 4 ", "0")]
     [InlineData("1　+　2", "3")]
@@ -13,6 +23,20 @@ public class ExpressionParserTests
     [InlineData("24/4/3", "2")]
     [InlineData("-5%2", "-1")]
     [InlineData("20%6*3", "6")]
+    [InlineData("1.2e-12 * 5E+8", "0.0006")]
+    [InlineData(".125e+2 + 1.e-1", "12.6")]
+    [InlineData("0e99999999999999999999 + 1e-99999999999999999999", "0")]
+    [InlineData("1e-64 * 1e63", "0.1")]
+    [InlineData("-5e63 / 1e63", "-5")]
+    [InlineData("(0xAB << 8) | 0xCD", "43981")]
+    [InlineData("1 + 2 << 1 + 1 & 7", "4")]
+    [InlineData("16 >> 1 >> 2", "2")]
+    [InlineData("-5 >> 1", "-3")]
+    [InlineData("-5 >> 1e63", "-1")]
+    [InlineData("0 << 1e63", "0")]
+    [InlineData("2*2**3**2", "1024")]
+    [InlineData("2 ** -3", "0.125")]
+    [InlineData("-2**2", "4")]
     [InlineData("~1 & 7 ^ 3 | 16", "21")]
     [InlineData("1 | 3 ^ 2 & 1 + 1", "1")]
     [InlineData("0xFF & 0b1010", "10")]
@@ -45,6 +69,9 @@ public class ExpressionParserTests
     [InlineData("0x")]
     [InlineData(".")]
     [InlineData("1.2.3")]
+    [InlineData("1e+")]
+    [InlineData("1e 2")]
+    [InlineData("2***3")]
     [InlineData("rand(1)")]
     [InlineData("rand(1,2,3,1,0)")]
     [InlineData("sqrt(1,2)")]
@@ -55,6 +82,12 @@ public class ExpressionParserTests
 
     [Theory]
     [InlineData("sqrt(-1)", "InvalidSqrt")]
+    [InlineData("ans", "MissingAnswer")]
+    [InlineData("1 << -1", "InvalidShiftCount")]
+    [InlineData("1 >> 0.5", "InvalidShiftCount")]
+    [InlineData("1.5 << 1", "BitwiseIntegerOnly")]
+    [InlineData("2 ** 0.5", "InvalidPowerExponent")]
+    [InlineData("2 ** 1001", "InvalidPowerExponent")]
     [InlineData("log(0)", "InvalidLog")]
     [InlineData("##bad##", "InvalidTemporalLiteral")]
     [InlineData("weekday(1)", "InvalidWeekdayArgument")]

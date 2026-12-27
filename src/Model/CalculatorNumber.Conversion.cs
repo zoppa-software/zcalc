@@ -30,22 +30,47 @@ internal readonly partial struct CalculatorNumber
 
     public static CalculatorNumber Parse(ReadOnlySpan<char> text, bool negative = false)
     {
-        int point = text.IndexOf('.');
-        ReadOnlySpan<char> integer = (point < 0 ? text : text[..point]).TrimStart('0');
-        ReadOnlySpan<char> fraction = point < 0 ? [] : text[(point + 1)..];
-        if (integer.Length > IntegerBytes * 2) {
-            throw new OverflowException();
+        int exponentAt = text.IndexOfAny('e', 'E');
+        long exponent = 0;
+        if (exponentAt >= 0) {
+            ReadOnlySpan<char> suffix = text[(exponentAt + 1)..];
+            bool negativeExponent = suffix[0] == '-';
+            if (suffix[0] is '+' or '-') {
+                suffix = suffix[1..];
+            }
+
+            suffix = suffix.TrimStart('0');
+            // 11桁以上なら、入力の長さを考慮しても表現範囲から外れる。
+            foreach (char digit in suffix[..Math.Min(suffix.Length, 11)]) {
+                exponent = exponent * 10 + digit - '0';
+            }
+
+            exponent = negativeExponent ? -exponent : exponent;
+            text = text[..exponentAt];
         }
 
-        // 桁の構文はEBNFで検証済み。小数点の左右を別々に詰める。
+        int point = text.IndexOf('.');
+        long position = IntegerBytes * 2L - (point < 0 ? text.Length : point) - exponent;
         PackedDigits magnitude = default;
-        for (int i = 0; i < integer.Length; i++) {
-            int digit = integer[^(i + 1)] - '0';
-            magnitude[IntegerBytes - 1 - i / 2] |= (byte)(digit << (4 * (i % 2)));
-        }
-        for (int i = 0; i < Math.Min(fraction.Length, FractionalDigits); i++) {
-            int digit = fraction[i] - '0';
-            magnitude[IntegerBytes + i / 2] |= (byte)(digit << (4 * (1 - i % 2)));
+        foreach (char digit in text) {
+            if (digit == '.') {
+                continue;
+            }
+
+            if (position >= ByteCount * 2) {
+                break;
+            }
+
+            if (digit != '0') {
+                if (position < 0) {
+                    throw new OverflowException();
+                }
+
+                int index = (int)position;
+                magnitude[index / 2] |= (byte)((digit - '0') << (4 * (1 - index % 2)));
+            }
+
+            position++;
         }
 
         return FromMagnitude(magnitude, negative);

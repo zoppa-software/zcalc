@@ -52,6 +52,10 @@
   + - * / %          四則演算と剰余。% は * / と同じ優先順位
   ( )                計算順序を指定。例: (2 + 3) * 4
   &amp; | ^ ~            整数のビット演算（AND、OR、XOR、NOT）
+  **                 べき乗（整数指数 -1000～1000）。右から結合
+  &lt;&lt; &gt;&gt;              整数のビットシフト。右シフトでは符号を維持
+  1.2e-12            10進数の科学表記
+  ans                前回の計算結果を内部精度で参照
   sqrt(x)            平方根（x は 0 以上）
   sin(x), cos(x), tan(x)
                      サイン、コサイン、タンジェント（x はラジアン）
@@ -75,6 +79,7 @@
 操作
   ↑ / ↓              数式の履歴を移動
   ← / →              数式内のカーソルを移動
+  Ctrl+R             履歴を検索。再度押すと古い候補へ。Enter で挿入、Esc で取消
   F2                 前回の計算結果をカーソル位置に挿入。数値は内部精度の10進数
   Backspace / Delete カーソルの左側／位置の文字を削除
   help               このヘルプを表示
@@ -106,5 +111,20 @@
   </data>
   <data name="MultipleRandomValues" xml:space="preserve">
     <value>計算に使う場合は rand の個数を 1 にしてください。</value>
+  </data>
+  <data name="MissingAnswer" xml:space="preserve">
+    <value>ans で参照できる計算結果がありません。</value>
+  </data>
+  <data name="InvalidShiftCount" xml:space="preserve">
+    <value>シフト量には 0 以上の整数を指定してください。</value>
+  </data>
+  <data name="InvalidPowerExponent" xml:space="preserve">
+    <value>べき指数には -1000 以上 1000 以下の整数を指定してください。</value>
+  </data>
+  <data name="HistorySearchPrompt" xml:space="preserve">
+    <value>履歴検索</value>
+  </data>
+  <data name="HistoryNoMatch" xml:space="preserve">
+    <value>該当なし</value>
   </data>
 </root>

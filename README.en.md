@@ -64,6 +64,20 @@ The example prints `0xF`. For internal precision and operator precedence, see th
 
 Numbers use 64 bytes of packed BCD and range from −5 × 10⁶³ inclusive to 5 × 10⁶³ exclusive. Inputs and arithmetic results are truncated toward zero at 64 decimal places. F2 inserts the stored value before display rounding.
 
+## Scientific notation, powers, and shifts
+
+| Expression | Result |
+| --- | --- |
+| `1.2e-12 * 5e8` | `0.0006` |
+| `(0xAB << 8) \| 0xCD` | `43981` (`0xABCD` after `base 16`) |
+| `-5 >> 1` | `-3` |
+| `2 ** 3 ** 2` | `512` |
+| `2 ** -3` | `0.125` |
+
+Decimal input accepts `e` or `E` for scientific notation. Shifts require integer operands and a nonnegative count. Power accepts integer exponents from −1000 to 1000 and groups from right to left. Unary operators bind more tightly than power, so `-2 ** 2` gives `4`.
+
+In interactive mode, press `Ctrl+R` and type to search history from newest to oldest, ignoring case. Press `Ctrl+R` again for older matches, `Enter` to recall an expression for editing, or `Esc` to restore the previous input.
+
 ## Generate random integers
 
 `rand(min, max[, count[, repeat]])` draws integers from min through max, including both endpoints. The count must be an integer from 1 through 10000 and defaults to 1.
@@ -81,6 +95,8 @@ Set the fourth argument to `0` for distinct values. Use `1` or omit it to allow 
 You can use a single result in calculations. Multiple results appear on one line separated by commas. F2 inserts the last value. From the command line, run `zcalc --formula "rand(1, 6, 3)"`.
 
 ## Reusing the previous result
+
+`ans` refers to the last successful result at full internal precision. It works in interactive mode, on standard input, and across multiple `--formula` arguments in one invocation. A failed calculation preserves the last result. When a calculation generates multiple random integers, `ans` uses the last one.
 
 In interactive mode, press F2 to insert the last successful result at the cursor. For example, evaluate `2+3`, then press F2 and type `*4` to evaluate `5*4`.
 

@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace ZCalc.Model;
 
 internal readonly partial struct CalculatorNumber
@@ -9,6 +11,20 @@ internal readonly partial struct CalculatorNumber
     // 1バイトのBCDを2桁ずつ計算し、作業領域にもBCDで格納する。
     private static int Unpack(byte pair) => (pair >> 4) * 10 + (pair & 15);
     private static byte Pack(int pair) => (byte)((pair / 10 << 4) | (pair % 10));
+
+    public static CalculatorNumber Power(CalculatorNumber value, CalculatorNumber exponent)
+    {
+        BigInteger integer = exponent.AsInteger("InvalidPowerExponent");
+        if (integer < -1000 || integer > 1000) {
+            throw new FormatException(Messages.Get("InvalidPowerExponent"));
+        }
+
+        // 分子と分母を整数で累乗し、最後に一度だけ小数第65位以降を切り捨てる。
+        int count = (int)BigInteger.Abs(integer);
+        BigInteger units = BigInteger.Pow(value.Units, count);
+        BigInteger scale = BigInteger.Pow(Scale, count);
+        return integer.Sign < 0 ? FromRatio(scale, units) : FromRatio(units, scale);
+    }
 
     public static CalculatorNumber operator +(CalculatorNumber left, CalculatorNumber right) =>
         Add(left, right, subtract: false);
