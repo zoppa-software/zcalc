@@ -70,6 +70,13 @@ internal static class ExpressionParser
 
     private static ExpressionValue EvaluateNode(BnfByteMatch node, ExpressionValue? previousResult)
     {
+        // 演算のない階層と括弧はスタックを消費せずにたどる。
+        while (node.Children.Count == 1 &&
+            (node.RuleName is "expression" or "xor" or "and" or "shift" or "sum" or "product" or "power" or "group" ||
+             (node.RuleName == "operand" && node.Children[0].RuleName == "group"))) {
+            node = node.Children[0];
+        }
+
         var children = node.Children;
         switch (node.RuleName) {
             case "expression" or "xor" or "and" or "shift" or "sum" or "product":
@@ -80,10 +87,6 @@ internal static class ExpressionParser
 
                 return result;
             case "power":
-                if (children.Count == 1) {
-                    return EvaluateNode(children[0], previousResult);
-                }
-
                 var operands = new ExpressionValue[(children.Count + 1) / 2];
                 for (int i = 0; i < operands.Length; i++) {
                     operands[i] = EvaluateNode(children[i * 2], previousResult);
