@@ -62,6 +62,6 @@ public class PackedBcdTests
     [InlineData("sqrt(2)", "1.414213562373095048801688724")]
     public void Functions_RetainDisplayPrecision(string expression, string expected)
     {
-        Assert.Equal(expected, ExpressionParser.Evaluate(expression).Format(10));
+        Assert.Equal(expected, ExpressionParser.Evaluate(expression).Format(10, 28));
     }
 }

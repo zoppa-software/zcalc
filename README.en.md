@@ -50,7 +50,7 @@ Type an expression and press Enter. Use Left and Right to move the cursor, Backs
 | `help` | Show help in the selected language |
 | `exit` or `quit` | Exit |
 
-Use `0b`, `0o`, and `0x` for binary, octal, and hexadecimal input. Use `base 2`, `base 8`, `base 16`, or `base 10` to change the output base. Decimal output is rounded to 28 significant digits. For other bases, a trailing `…` means that more fractional digits exist.
+Use `0b`, `0o`, and `0x` for binary, octal, and hexadecimal input. Use `base 2`, `base 8`, `base 16`, or `base 10` to change the output base. Decimal output defaults to 50 significant digits. Use `precision N` to select 1 to 64 significant digits for the current session. For other bases, a trailing `…` means that more fractional digits exist.
 
 The 30 most recent expressions are saved across sessions, including expressions submitted through standard input. The history file is stored at `%LOCALAPPDATA%/ZCalc/history.txt` on Windows and `${XDG_DATA_HOME:-$HOME/.local/share}/ZCalc/history.txt` on Linux.
 

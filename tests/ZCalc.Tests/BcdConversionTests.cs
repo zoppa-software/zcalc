@@ -122,7 +122,7 @@ public class BcdConversionTests
     public void Decimal_RoundsOnlyForDisplay(string input, string expected)
     {
         var number = ExpressionParser.Evaluate(input);
-        Assert.Equal(expected, number.Format(10));
+        Assert.Equal(expected, number.Format(10, 28));
         Assert.Equal(input, number.ToExpressionLiteral());
     }
 }

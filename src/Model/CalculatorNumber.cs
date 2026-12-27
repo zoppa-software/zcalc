@@ -8,7 +8,8 @@ internal readonly partial struct CalculatorNumber
     private const int ByteCount = 64;
     private const int FractionalDigits = 64;
     private const long BlockBase = 10_000_000_000_000_000; // 8バイト分の16桁
-    private const int SignificantDigits = 28;
+    public const int DefaultPrecision = 50;
+    public const int MaxPrecision = FractionalDigits;
     private static readonly BigInteger Scale = BigInteger.Pow(10, FractionalDigits);
     private static readonly BigInteger Modulus = Scale * Scale;
     private static readonly BigInteger Half = Modulus / 2;

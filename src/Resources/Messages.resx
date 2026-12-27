@@ -12,6 +12,9 @@
   <data name="InvalidArguments" xml:space="preserve">
     <value>Usage: zcalc [--lang ja|en] [--formula "expression"] ...</value>
   </data>
+  <data name="InvalidPrecision" xml:space="preserve">
+    <value>Use precision followed by an integer from 1 to 64.</value>
+  </data>
   <data name="InvalidBase" xml:space="preserve">
     <value>Use base 2, base 8, base 10, or base 16 to select the output base.</value>
   </data>
@@ -66,7 +69,8 @@ Number bases
   0b, 0o, 0x         Binary, octal, and hexadecimal input. Example: 0b1010 + 0xF
   base 2, base 8, base 16
                      Switch output to binary, octal, or hexadecimal.
-  base 10            Restore decimal output (28 significant digits).
+  base 10            Restore decimal output.
+  precision N        Set significant digits for decimal output (1-64, default 50).
 
 Controls
   ↑ / ↓              Browse expression history

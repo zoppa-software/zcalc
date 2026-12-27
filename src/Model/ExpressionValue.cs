@@ -158,14 +158,14 @@ internal readonly struct ExpressionValue
         };
     }
 
-    public string Format(int radix)
+    public string Format(int radix, int precision = CalculatorNumber.DefaultPrecision)
     {
         if (samples is not null) {
-            // 異なる整数が有効数字28桁への丸めで同じ表示になるのを防ぐ。
+            // 異なる整数が表示時の丸めで同じ表示になるのを防ぐ。
             if (distinctSamples && radix == 10) {
                 return string.Join(", ", samples.Select(n => n.ToExpressionLiteral()));
             }
-            return string.Join(", ", samples.Select(n => radix == 10 ? n.ToString() : n.ToRadixString(radix)));
+            return string.Join(", ", samples.Select(n => radix == 10 ? n.FormatDecimal(precision) : n.ToRadixString(radix)));
         }
 
         if (dateTime is DateTime date) {
@@ -176,7 +176,7 @@ internal readonly struct ExpressionValue
             return span.ToString("c", CultureInfo.InvariantCulture);
         }
 
-        return radix == 10 ? number.ToString() : number.ToRadixString(radix);
+        return radix == 10 ? number.FormatDecimal(precision) : number.ToRadixString(radix);
     }
 
     public string ToExpressionLiteral() => dateTime.HasValue || duration.HasValue

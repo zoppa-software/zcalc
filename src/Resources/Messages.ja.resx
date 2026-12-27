@@ -12,6 +12,9 @@
   <data name="InvalidArguments" xml:space="preserve">
     <value>使用法: zcalc [--lang ja|en] [--formula "数式"] ...</value>
   </data>
+  <data name="InvalidPrecision" xml:space="preserve">
+    <value>precision に続けて1～64の整数を指定してください。</value>
+  </data>
   <data name="InvalidBase" xml:space="preserve">
     <value>表示する進数は base 2、base 8、base 10、base 16 で指定してください。</value>
   </data>
@@ -66,7 +69,8 @@
   0b、0o、0x        2進、8進、16進の入力。例: 0b1010 + 0xF
   base 2, base 8, base 16
                      結果の表示を2進、8進、16進に切り替え
-  base 10            10進表示に戻す（有効数字28桁）
+  base 10            10進表示に戻す
+  precision N        10進表示の有効桁数を設定（1～64、既定値50）
 
 操作
   ↑ / ↓              数式の履歴を移動

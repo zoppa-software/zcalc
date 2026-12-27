@@ -9,6 +9,7 @@ internal sealed class CalculatorViewModel
 {
     private readonly Lazy<ExpressionHistory> history = new();
     private int outputRadix = 10;
+    private int precision = CalculatorNumber.DefaultPrecision;
     private ExpressionValue? previousResult;
     private bool historyWarningReported;
 
@@ -42,6 +43,16 @@ internal sealed class CalculatorViewModel
             return default;
         }
 
+        if (words[0].Equals("precision", StringComparison.OrdinalIgnoreCase)) {
+            if (words.Length != 2 || !int.TryParse(words[1], out int digits) ||
+                digits is < 1 or > CalculatorNumber.MaxPrecision) {
+                return new(Error: Messages.Get("InvalidPrecision"));
+            }
+
+            precision = digits;
+            return default;
+        }
+
         history.Value.Add(line);
         return Evaluate(line);
     }
@@ -50,7 +61,7 @@ internal sealed class CalculatorViewModel
     {
         try {
             ExpressionValue result = ExpressionParser.Evaluate(line);
-            string output = result.Format(outputRadix);
+            string output = result.Format(outputRadix, precision);
             previousResult = result;
             return new(Output: output);
         }

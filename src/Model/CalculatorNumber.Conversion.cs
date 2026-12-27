@@ -83,11 +83,11 @@ internal readonly partial struct CalculatorNumber
     private static int Digit(char token) =>
         char.IsAsciiDigit(token) ? token - '0' : char.ToLowerInvariant(token) - 'a' + 10;
 
-    public override string ToString() => FormatDecimal(round: true);
+    public override string ToString() => FormatDecimal(DefaultPrecision);
 
-    public string ToExpressionLiteral() => FormatDecimal(round: false);
+    public string ToExpressionLiteral() => FormatDecimal(MaxPrecision * 2);
 
-    private string FormatDecimal(bool round)
+    public string FormatDecimal(int precision)
     {
         PackedDigits magnitude = Magnitude();
         Span<char> text = stackalloc char[ByteCount * 2];
@@ -96,8 +96,11 @@ internal readonly partial struct CalculatorNumber
             text[2 * i + 1] = (char)('0' + (magnitude[i] & 15));
         }
 
-        if (round) {
-            RoundToEven(text);
+        if (precision < 1) {
+            throw new ArgumentOutOfRangeException(nameof(precision));
+        }
+        if (precision < text.Length) {
+            RoundToEven(text, precision);
         }
 
         ReadOnlySpan<char> integer = text[..(IntegerBytes * 2)].TrimStart('0');
@@ -109,10 +112,10 @@ internal readonly partial struct CalculatorNumber
         return string.Concat(IsNegative ? "-" : "", integer, fraction.IsEmpty ? "" : ".", fraction);
     }
 
-    private static void RoundToEven(Span<char> text)
+    private static void RoundToEven(Span<char> text, int precision)
     {
         int first = text.IndexOfAnyExcept('0');
-        int cut = first + SignificantDigits;
+        int cut = first + precision;
         if (first < 0 || cut >= text.Length) {
             return;
         }
