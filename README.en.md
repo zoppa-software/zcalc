@@ -6,15 +6,34 @@ zcalc is a .NET 10 console calculator with English and Japanese interfaces. It s
 
 ## Getting started
 
-Install the .NET 10 SDK and run these commands from the repository root. No external packages are required.
+Install the .NET 10 SDK and Git, then run these commands from the repository root. The first command fetches ZoppaBnfLibrary for command-line argument parsing.
 
 ```sh
+git submodule update --init
 dotnet restore src/ZCalc.csproj
 dotnet build src/ZCalc.csproj --no-restore
 dotnet run --project src/ZCalc.csproj --no-build -- --lang en
 ```
 
 Use `--lang ja` for Japanese. If you omit `--lang`, zcalc uses the environment's UI language and falls back to English when a translation is unavailable.
+
+### Evaluate expressions from the command line
+
+```sh
+zcalc --formula "2*(3+4)" --lang en --formula "0xFF & 0b1010"
+```
+
+This prints `14` and `10` on separate lines, then exits without reading standard input or saving history. Pass each expression as a single argument. The last `--lang` applies to all expressions.
+
+Calculation errors go to standard error. Processing continues with the next expression. The exit code is `0` on success or `1` if any calculation failed. Invalid arguments cause exit code `2` before any calculation runs.
+
+## Tests
+
+Run the xUnit tests for expression parsing, number formatting, and command-line arguments from the repository root.
+
+```sh
+dotnet test src/ZCalc.slnx -c Release
+```
 
 ## Usage
 
@@ -42,6 +61,24 @@ printf '%s\n' 'base 16' '0b1010 + 5' | dotnet run --project src/ZCalc.csproj --n
 ```
 
 The example prints `0xF`. For internal precision and operator precedence, see the [design document in Japanese](Design_doc.md).
+
+Numbers use 64 bytes of packed BCD and range from −5 × 10⁶³ inclusive to 5 × 10⁶³ exclusive. Inputs and arithmetic results are truncated toward zero at 64 decimal places. F2 inserts the stored value before display rounding.
+
+## Generate random integers
+
+`rand(min, max[, count[, repeat]])` draws integers from min through max, including both endpoints. The count must be an integer from 1 through 10000 and defaults to 1.
+
+Set the fourth argument to `0` for distinct values. Use `1` or omit it to allow repeats. Requesting more distinct values than the range contains produces an error. When drawing multiple distinct integers, decimal output keeps all digits so rounding cannot make different values look identical.
+
+| Input | Example output |
+| --- | --- |
+| `rand(1, 6)` | `4` |
+| `rand(-2, 2, 4)` | `-1, 2, 0, -1` |
+| `rand(1, 6, 6, 0)` | `4, 1, 6, 3, 5, 2` |
+| `rand(1, 2, 3, 1)` | `2, 1, 2` |
+| `rand(1, 6) + rand(1, 6)` | `7` |
+
+You can use a single result in calculations. Multiple results appear on one line separated by commas. F2 inserts the last value. From the command line, run `zcalc --formula "rand(1, 6, 3)"`.
 
 ## Reusing the previous result
 

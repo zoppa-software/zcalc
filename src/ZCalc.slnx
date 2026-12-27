@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ZCalc.csproj" />
+  <Project Path="../tests/ZCalc.Tests/ZCalc.Tests.csproj" />
+</Solution>

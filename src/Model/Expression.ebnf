@@ -1,0 +1,27 @@
+(* ws は空白 0 文字以上。各 operand が末尾の空白を消費する。 *)
+root       = ? ws ?, expression;
+expression = xor, { orOp, ? ws ?, xor };
+xor        = and, { xorOp, ? ws ?, and };
+and        = sum, { andOp, ? ws ?, sum };
+sum        = product, { addOp, ? ws ?, product };
+product    = operand, { mulOp, ? ws ?, operand };
+operand    = { prefix, ? ws ? }, (group | random | call | temporal | radix | decimal), ? ws ?;
+orOp       = '|';
+xorOp      = '^';
+andOp      = '&';
+addOp      = '+' | '-';
+mulOp      = '*' | '/' | '%';
+prefix     = '+' | '-' | '~';
+
+group      = '(', ? ws ?, expression, ')';
+call       = name, ? ws ?, '(', ? ws ?, expression, ')';
+name       = ? letters ? - randName;
+randName   = ('r'|'R'), ('a'|'A'), ('n'|'N'), ('d'|'D');
+random     = randName, ? ws ?, '(',
+             ? ws ?, expression, ',', ? ws ?, expression,
+             [ ',', ? ws ?, expression, [ ',', ? ws ?, expression ] ], ')';
+
+decimal    = ? digits ?, [ '.', [ ? digits ? ] ] | '.', ? digits ?;
+radix      = '0', ('b'|'B'|'o'|'O'|'x'|'X'),
+             ( ? alnum ?, [ '.', [ ? alnum ? ] ] | '.', ? alnum ? );
+temporal   = '##', ? literal ?, '##' | '#', ? literal ?, '#';

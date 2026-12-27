@@ -1,0 +1,3 @@
+[submodule "external/ZoppaBnfLibrary"]
+	path = external/ZoppaBnfLibrary
+	url = https://github.com/zoppa-software/ZoppaBnfLibrary.git

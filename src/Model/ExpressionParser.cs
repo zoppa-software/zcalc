@@ -1,170 +1,130 @@
 using System.Numerics;
+using System.Text;
+using Bnf;
+using Ebnf;
 
 namespace ZCalc.Model;
 
-internal sealed class ExpressionParser(string expression)
+internal static class ExpressionParser
 {
-    private int position;
+    private static readonly EbnfByteParser Parser = CreateParser();
+
+    private static EbnfByteParser CreateParser()
+    {
+        using var stream = typeof(ExpressionParser).Assembly.GetManifestResourceStream("ZCalc.Expression.ebnf")
+            ?? throw new InvalidOperationException("Missing expression grammar.");
+        using var reader = new StreamReader(stream);
+        var parser = new EbnfByteParser(EbnfParser.Parse(reader.ReadToEnd()));
+        parser.RegisterSpecialSequenceMatcher("ws", input => {
+            int offset = 0;
+            while (offset < input.Length &&
+                   Rune.DecodeFromUtf8(input.Span[offset..], out Rune rune, out int size) == System.Buffers.OperationStatus.Done &&
+                   Rune.IsWhiteSpace(rune)) {
+                offset += size;
+            }
+
+            return offset;
+        });
+        parser.RegisterSpecialSequenceMatcher("digits", input => MatchRun(input.Span, char.IsAsciiDigit));
+        parser.RegisterSpecialSequenceMatcher("letters", input => MatchRun(input.Span, char.IsAsciiLetter));
+        parser.RegisterSpecialSequenceMatcher("alnum", input => MatchRun(input.Span, char.IsAsciiLetterOrDigit));
+        parser.RegisterSpecialSequenceMatcher("literal", input => input.Span.IndexOf((byte)'#'));
+        return parser;
+    }
+
+    private static int MatchRun(ReadOnlySpan<byte> input, Func<char, bool> matches)
+    {
+        int length = 0;
+        while (length < input.Length && matches((char)input[length])) {
+            length++;
+        }
+
+        return length == 0 ? -1 : length;
+    }
 
     public static ExpressionValue Evaluate(string expression)
     {
-        var parser = new ExpressionParser(expression);
-        ExpressionValue result = parser.ReadBitwiseOr(depth: 0);
-        parser.SkipWhitespace();
-        if (parser.position != expression.Length)
-        {
-            throw parser.InvalidExpression();
-        }
-
-        return result;
-    }
-
-    private ExpressionValue ReadBitwiseOr(int depth)
-    {
-        ExpressionValue value = ReadBitwiseXor(depth);
-        while (Take('|'))
-        {
-            value = value.Apply('|', ReadBitwiseXor(depth));
-        }
-
-        return value;
-    }
-
-    private ExpressionValue ReadBitwiseXor(int depth)
-    {
-        ExpressionValue value = ReadBitwiseAnd(depth);
-        while (Take('^'))
-        {
-            value = value.Apply('^', ReadBitwiseAnd(depth));
-        }
-
-        return value;
-    }
-
-    private ExpressionValue ReadBitwiseAnd(int depth)
-    {
-        ExpressionValue value = ReadSum(depth);
-        while (Take('&'))
-        {
-            value = value.Apply('&', ReadSum(depth));
-        }
-
-        return value;
-    }
-
-    private ExpressionValue ReadSum(int depth)
-    {
-        ExpressionValue value = ReadProduct(depth);
-        while (true)
-        {
-            if (Take('+'))
-            {
-                value = value.Apply('+', ReadProduct(depth));
+        // 構文木を作る前に過剰な入れ子を拒否する。
+        int depth = 0;
+        foreach (char c in expression) {
+            if (c == '(' && ++depth > 128) {
+                throw new FormatException(Messages.Get("NestingLimit"));
             }
-            else if (Take('-'))
-            {
-                value = value.Apply('-', ReadProduct(depth));
+
+            if (c == ')') {
+                depth--;
             }
-            else
-            {
+        }
+
+        byte[] source = Encoding.UTF8.GetBytes(expression);
+        var root = Parser.Parse("root", source, out int offset);
+        if (root is null) {
+            throw new FormatException(Messages.Get("InvalidExpression", Position(source, offset)));
+        }
+
+        return EvaluateNode(root.Children[0]);
+    }
+
+    private static int Position(ReadOnlySpan<byte> source, int offset) =>
+        Encoding.UTF8.GetCharCount(source[..offset]) + 1;
+
+    private static ExpressionValue EvaluateNode(BnfByteMatch node)
+    {
+        var children = node.Children;
+        switch (node.RuleName) {
+            case "expression" or "xor" or "and" or "sum" or "product":
+                ExpressionValue result = EvaluateNode(children[0]);
+                for (int i = 1; i < children.Count; i += 2) {
+                    result = result.Apply(children[i].Value[0], EvaluateNode(children[i + 1]));
+                }
+
+                return result;
+            case "operand":
+                // 10の補数の最小値は正の絶対値を格納できないため、直前の負号を先に適用する。
+                var atom = children[^1];
+                int prefix = children.Count - 2;
+                bool negative = prefix >= 0 && children[prefix].Value == "-" &&
+                    atom.RuleName is "decimal" or "radix";
+                if (negative) {
+                    prefix--;
+                }
+
+                ExpressionValue value = atom.RuleName switch {
+                    "decimal" => CalculatorNumber.Parse(atom.Value, negative),
+                    "radix" => CalculatorNumber.ParseRadix(atom.Value, negative, Position(atom.Source.Span, atom.Offset)),
+                    _ => EvaluateNode(atom),
+                };
+                for (int i = prefix; i >= 0; i--) {
+                    value = value.ApplyPrefix(children[i].Value[0]);
+                }
+
                 return value;
-            }
+            case "group":
+                return EvaluateNode(children[0]);
+            case "call":
+                return EvaluateFunction(children[0].Value.ToLowerInvariant(), children[1]);
+            case "random":
+                return EvaluateRandom(node[">expression"]);
+            case "temporal":
+                return ExpressionValue.ParseTemporal(node.Value.AsSpan().Trim('#').Trim());
+            default:
+                throw new InvalidOperationException(node.RuleName);
         }
     }
 
-    private ExpressionValue ReadProduct(int depth)
+    private static ExpressionValue EvaluateFunction(string name, BnfByteMatch argumentNode)
     {
-        ExpressionValue value = ReadOperand(depth);
-        while (true)
-        {
-            if (Take('*'))
-            {
-                value = value.Apply('*', ReadOperand(depth));
-            }
-            else if (Take('/'))
-            {
-                value = value.Apply('/', ReadOperand(depth));
-            }
-            else if (Take('%'))
-            {
-                value = value.Apply('%', ReadOperand(depth));
-            }
-            else
-            {
-                return value;
-            }
-        }
-    }
-
-    private ExpressionValue ReadOperand(int depth)
-    {
-        SkipWhitespace();
-        int prefixStart = position;
-        while (position < expression.Length && expression[position] is '+' or '-' or '~')
-        {
-            position++;
-            SkipWhitespace();
-        }
-
-        int prefixEnd = position;
-        ExpressionValue value;
-        if (Take('('))
-        {
-            value = ReadParenthesizedExpression(depth);
-        }
-        else if (Take('#'))
-        {
-            value = ReadTemporalLiteral();
-        }
-        else if (position < expression.Length && char.IsAsciiLetter(expression[position]))
-        {
-            value = ReadFunction(depth);
-        }
-        else
-        {
-            value = ReadNumber();
-        }
-
-        for (int i = prefixEnd - 1; i >= prefixStart; i--)
-        {
-            value = expression[i] switch
-            {
-                '+' or '-' or '~' => value.ApplyPrefix(expression[i]),
-                _ => value,
-            };
-        }
-
-        return value;
-    }
-
-    private CalculatorNumber ReadFunction(int depth)
-    {
-        int start = position;
-        while (position < expression.Length && char.IsAsciiLetter(expression[position]))
-        {
-            position++;
-        }
-
-        string name = expression[start..position].ToLowerInvariant();
-        if (name is not ("sqrt" or "sin" or "cos" or "tan" or "log" or "weekday"))
-        {
+        if (name is not ("sqrt" or "sin" or "cos" or "tan" or "log" or "weekday")) {
             throw new FormatException(Messages.Get("UnknownFunction", name));
         }
 
-        if (!Take('('))
-        {
-            throw InvalidExpression();
-        }
-
-        ExpressionValue value = ReadParenthesizedExpression(depth);
-        if (name == "weekday")
-        {
+        ExpressionValue value = EvaluateNode(argumentNode);
+        if (name == "weekday") {
             return value.GetWeekday();
         }
 
         CalculatorNumber argument = value.RequireNumber();
-        return name switch
-        {
+        return name switch {
             "sqrt" when argument.Sign < 0 => throw new FormatException(Messages.Get("InvalidSqrt")),
             "sqrt" => CalculatorNumber.Sqrt(argument),
             "sin" => CalculatorNumber.Sin(argument),
@@ -175,156 +135,24 @@ internal sealed class ExpressionParser(string expression)
         };
     }
 
-    private ExpressionValue ReadParenthesizedExpression(int depth)
+    private static ExpressionValue EvaluateRandom(BnfByteMatchList arguments)
     {
-        if (depth >= 128)
-        {
-            throw new FormatException(Messages.Get("NestingLimit"));
+        BigInteger Integer(int index) => EvaluateNode(arguments[index]).RequireNumber().AsInteger("InvalidRandom");
+
+        BigInteger min = Integer(0);
+        BigInteger max = Integer(1);
+        BigInteger count = arguments.Count >= 3 ? Integer(2) : 1;
+        if (min > max || count < 1 || count > 10000) {
+            throw new FormatException(Messages.Get("InvalidRandom"));
         }
 
-        ExpressionValue value = ReadBitwiseOr(depth + 1);
-        if (!Take(')'))
-        {
-            throw InvalidExpression();
+        BigInteger repeat = arguments.Count == 4
+            ? EvaluateNode(arguments[3]).RequireNumber().AsInteger("InvalidRandomRepeat")
+            : BigInteger.One;
+        if (!repeat.IsZero && !repeat.IsOne) {
+            throw new FormatException(Messages.Get("InvalidRandomRepeat"));
         }
 
-        return value;
+        return ExpressionValue.RandomIntegers(min, max, (int)count, repeat.IsOne);
     }
-
-    private ExpressionValue ReadTemporalLiteral()
-    {
-        string delimiter = "#";
-        if (position < expression.Length && expression[position] == '#')
-        {
-            position++;
-            delimiter = "##";
-        }
-
-        int end = expression.IndexOf(delimiter, position, StringComparison.Ordinal);
-        if (end < 0)
-        {
-            throw InvalidExpression();
-        }
-
-        ReadOnlySpan<char> literal = expression.AsSpan(position, end - position).Trim();
-        position = end + delimiter.Length;
-        return ExpressionValue.ParseTemporal(literal);
-    }
-
-    private CalculatorNumber ReadNumber()
-    {
-        SkipWhitespace();
-        if (position + 1 < expression.Length && expression[position] == '0')
-        {
-            int radix = char.ToLowerInvariant(expression[position + 1]) switch
-            {
-                'b' => 2,
-                'o' => 8,
-                'x' => 16,
-                _ => 0,
-            };
-
-            if (radix != 0)
-            {
-                position += 2;
-                return ReadRadixNumber(radix);
-            }
-        }
-
-        int start = position;
-        ReadDigits();
-        bool hasDigits = position > start;
-
-        if (position < expression.Length && expression[position] == '.')
-        {
-            position++;
-            int fraction = position;
-            ReadDigits();
-            hasDigits |= position > fraction;
-        }
-
-        if (!hasDigits)
-        {
-            throw InvalidExpression();
-        }
-
-        return CalculatorNumber.Parse(expression[start..position]);
-    }
-
-    private CalculatorNumber ReadRadixNumber(int radix)
-    {
-        BigInteger numerator = BigInteger.Zero;
-        BigInteger denominator = BigInteger.One;
-        bool hasPoint = false;
-        bool hasDigits = false;
-
-        while (position < expression.Length)
-        {
-            char token = char.ToLowerInvariant(expression[position]);
-            if (token == '.' && !hasPoint)
-            {
-                hasPoint = true;
-                position++;
-                continue;
-            }
-
-            if (!char.IsAsciiLetterOrDigit(token))
-            {
-                break;
-            }
-
-            int digit = char.IsAsciiDigit(token) ? token - '0' : token - 'a' + 10;
-            if (digit >= radix)
-            {
-                throw new FormatException(Messages.Get("InvalidRadixDigit", position + 1, radix));
-            }
-
-            numerator = numerator * radix + digit;
-            if (hasPoint)
-            {
-                denominator *= radix;
-            }
-
-            hasDigits = true;
-            position++;
-        }
-
-        if (!hasDigits)
-        {
-            throw InvalidExpression();
-        }
-
-        return CalculatorNumber.FromRatio(numerator, denominator);
-    }
-
-    private void ReadDigits()
-    {
-        while (position < expression.Length && char.IsAsciiDigit(expression[position]))
-        {
-            position++;
-        }
-    }
-
-    private bool Take(char token)
-    {
-        SkipWhitespace();
-        if (position == expression.Length || expression[position] != token)
-        {
-            return false;
-        }
-
-        position++;
-        return true;
-    }
-
-    private void SkipWhitespace()
-    {
-        while (position < expression.Length && char.IsWhiteSpace(expression[position]))
-        {
-            position++;
-        }
-    }
-
-    private FormatException InvalidExpression() =>
-        new(Messages.Get("InvalidExpression", position + 1));
 }

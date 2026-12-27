@@ -4,7 +4,13 @@
     <AssemblyName>zcalc</AssemblyName>
     <RootNamespace>ZCalc</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
+    <PublishAot Condition="'$(ZCalcAot)' == 'true'">true</PublishAot>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ZCalc.Tests" />
+    <EmbeddedResource Include="Model/Expression.ebnf" LogicalName="ZCalc.Expression.ebnf" />
+    <ProjectReference Include="../external/ZoppaBnfLibrary/src/BNF/Bnf.csproj" />
+  </ItemGroup>
 </Project>

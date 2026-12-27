@@ -1,0 +1,7 @@
+<Project TreatAsLocalProperty="PublishAot;PublishTrimmed">
+  <!-- Visual Studio also passes the application's publish settings to library restore. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Bnf'">
+    <PublishAot>false</PublishAot>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+</Project>

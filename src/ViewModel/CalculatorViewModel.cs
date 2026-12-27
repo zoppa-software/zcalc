@@ -7,12 +7,12 @@ internal readonly record struct CalculatorResponse(
 
 internal sealed class CalculatorViewModel
 {
-    private readonly ExpressionHistory history = new();
+    private readonly Lazy<ExpressionHistory> history = new();
     private int outputRadix = 10;
     private ExpressionValue? previousResult;
     private bool historyWarningReported;
 
-    public IReadOnlyList<string> History => history.Entries;
+    public IReadOnlyList<string> History => history.Value.Entries;
 
     public string? PreviousResult => previousResult?.ToExpressionLiteral();
 
@@ -20,26 +20,21 @@ internal sealed class CalculatorViewModel
     {
         string command = line.Trim();
         if (command.Equals("exit", StringComparison.OrdinalIgnoreCase) ||
-            command.Equals("quit", StringComparison.OrdinalIgnoreCase))
-        {
+            command.Equals("quit", StringComparison.OrdinalIgnoreCase)) {
             return new(ShouldExit: true);
         }
 
-        if (command.Length == 0)
-        {
+        if (command.Length == 0) {
             return default;
         }
 
-        if (command.Equals("help", StringComparison.OrdinalIgnoreCase))
-        {
+        if (command.Equals("help", StringComparison.OrdinalIgnoreCase)) {
             return new(Output: Messages.Get("Help"));
         }
 
         string[] words = command.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        if (words[0].Equals("base", StringComparison.OrdinalIgnoreCase))
-        {
-            if (words.Length != 2 || !int.TryParse(words[1], out int radix) || radix is not (2 or 8 or 10 or 16))
-            {
+        if (words[0].Equals("base", StringComparison.OrdinalIgnoreCase)) {
+            if (words.Length != 2 || !int.TryParse(words[1], out int radix) || radix is not (2 or 8 or 10 or 16)) {
                 return new(Error: Messages.Get("InvalidBase"));
             }
 
@@ -47,33 +42,32 @@ internal sealed class CalculatorViewModel
             return default;
         }
 
-        history.Add(line);
+        history.Value.Add(line);
+        return Evaluate(line);
+    }
 
-        try
-        {
+    public CalculatorResponse Evaluate(string line)
+    {
+        try {
             ExpressionValue result = ExpressionParser.Evaluate(line);
             string output = result.Format(outputRadix);
             previousResult = result;
             return new(Output: output);
         }
-        catch (FormatException error)
-        {
+        catch (FormatException error) {
             return new(Error: error.Message);
         }
-        catch (DivideByZeroException)
-        {
+        catch (DivideByZeroException) {
             return new(Error: Messages.Get("DivisionByZero"));
         }
-        catch (OverflowException)
-        {
+        catch (OverflowException) {
             return new(Error: Messages.Get("Overflow"));
         }
     }
 
     public string? TakeHistoryWarning()
     {
-        if (!history.StorageUnavailable || historyWarningReported)
-        {
+        if (!history.Value.StorageUnavailable || historyWarningReported) {
             return null;
         }
 

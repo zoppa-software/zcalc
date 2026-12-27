@@ -10,7 +10,7 @@
     <value>数式を入力してください。help で使い方、↑↓で履歴、exit または quit で終了します。</value>
   </data>
   <data name="InvalidArguments" xml:space="preserve">
-    <value>起動オプションは --lang ja または --lang en を指定してください。</value>
+    <value>使用法: zcalc [--lang ja|en] [--formula "数式"] ...</value>
   </data>
   <data name="InvalidBase" xml:space="preserve">
     <value>表示する進数は base 2、base 8、base 10、base 16 で指定してください。</value>
@@ -56,6 +56,8 @@
 
 日付と時間
   weekday(x)         日付・日時の曜日（月曜 = 1、日曜 = 7）
+  rand(a, b[, n[, repeat]])  a 以上 b 以下の整数乱数を n 個生成（既定 1、最大 10000）
+                     repeat は 0 で重複なし、1 または省略で重複あり
   #2026/1/1# + #01:30#
   #2026-12-23 11:00# - #2026-12-23 09:30#
   #...# または ##...## で囲みます。時刻だけの値は経過時間として扱います。
@@ -88,5 +90,17 @@
   </data>
   <data name="InvalidWeekdayArgument" xml:space="preserve">
     <value>weekday には日付または日時を指定してください。</value>
+  </data>
+  <data name="InvalidRandomRepeat" xml:space="preserve">
+    <value>rand の第4引数は 0（重複なし）または 1（重複あり）を指定してください。</value>
+  </data>
+  <data name="InsufficientRandomRange" xml:space="preserve">
+    <value>重複なしで生成できる個数を超えています。個数を減らすか、範囲を広げてください。</value>
+  </data>
+  <data name="InvalidRandom" xml:space="preserve">
+    <value>rand の最小値と最大値は最小値 ≤ 最大値となる整数、個数は 1～10000 の整数を指定してください。</value>
+  </data>
+  <data name="MultipleRandomValues" xml:space="preserve">
+    <value>計算に使う場合は rand の個数を 1 にしてください。</value>
   </data>
 </root>

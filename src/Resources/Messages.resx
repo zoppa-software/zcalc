@@ -10,7 +10,7 @@
     <value>Enter an expression. Type help for commands, use ↑/↓ for history, or type exit or quit to close zcalc.</value>
   </data>
   <data name="InvalidArguments" xml:space="preserve">
-    <value>Use --lang ja or --lang en to select the interface language.</value>
+    <value>Usage: zcalc [--lang ja|en] [--formula "expression"] ...</value>
   </data>
   <data name="InvalidBase" xml:space="preserve">
     <value>Use base 2, base 8, base 10, or base 16 to select the output base.</value>
@@ -56,6 +56,8 @@ Calculations
 
 Dates and times
   weekday(x)         Day of the week for a date or date-time (Monday = 1, Sunday = 7)
+  rand(a, b[, n[, repeat]])  Generate n random integers from a through b (default 1, maximum 10000)
+                     Set repeat to 0 for distinct values or 1 to allow repeats (default).
   #2026/1/1# + #01:30#
   #2026-12-23 11:00# - #2026-12-23 09:30#
   Use #...# or ##...##. Time-only values represent durations.
@@ -88,5 +90,17 @@ Controls
   </data>
   <data name="InvalidWeekdayArgument" xml:space="preserve">
     <value>weekday requires a date or date-time.</value>
+  </data>
+  <data name="InvalidRandomRepeat" xml:space="preserve">
+    <value>The fourth argument to rand must be 0 for distinct values or 1 to allow repeats.</value>
+  </data>
+  <data name="InsufficientRandomRange" xml:space="preserve">
+    <value>Too few distinct integers in the range. Reduce the count or widen the range.</value>
+  </data>
+  <data name="InvalidRandom" xml:space="preserve">
+    <value>rand requires integer bounds with minimum ≤ maximum and an integer count from 1 to 10000.</value>
+  </data>
+  <data name="MultipleRandomValues" xml:space="preserve">
+    <value>Use a count of 1 to use rand in a calculation.</value>
   </data>
 </root>
