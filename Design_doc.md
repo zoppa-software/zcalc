@@ -21,6 +21,47 @@
 
 View が入力行を ViewModel に渡し、ViewModel が Model を使って計算と履歴の記録を行います。ViewModel は結果、エラー、終了の指示を返し、View が端末に表示します。
 
+## 処理フロー
+
+起動時に `ConsoleCalculatorView.Run` が引数を確認し、指定された数式を評価するか、標準入力から式やコマンドを受け付けます。
+
+```mermaid
+flowchart TD
+    Start(["起動"]) --> Args{"引数があるか"}
+    Args -->|はい| Parse["EBNF で引数を解析"]
+    Parse --> Valid{"引数は有効か"}
+    Valid -->|いいえ| Invalid["エラーを標準エラー出力に書き込む"]
+    Invalid --> Exit2(["終了コード 2"])
+    Valid -->|はい| Setup["最後の言語指定を適用し、数式を取得"]
+    Setup --> Create["ViewModel を初期化"]
+    Args -->|いいえ| Create
+    Create --> Formulas{"引数に数式があるか"}
+
+    Formulas -->|はい| Batch["次の数式を Evaluate で評価"]
+    Batch --> BatchOutput["結果またはエラーを出力"]
+    BatchOutput --> More{"未評価の数式があるか"}
+    More -->|はい| Batch
+    More -->|いいえ| Failed{"評価エラーがあったか"}
+    Failed -->|はい| Exit1(["終了コード 1"])
+    Failed -->|いいえ| Exit0(["終了コード 0"])
+
+    Formulas -->|いいえ| Init["対話モードを判定し、履歴警告を確認"]
+    Init --> Terminal{"入出力ともに端末か"}
+    Terminal -->|はい| Startup["起動メッセージを表示"]
+    Startup --> Read
+    Terminal -->|いいえ| Read
+    Read["入力行を取得（端末ではプロンプトと行編集を使用）"] --> Eof{"入力の終端か"}
+    Eof -->|はい| Exit0
+    Eof -->|いいえ| Submit["Submit で入力を処理"]
+    Submit --> Warning["未表示の履歴警告があれば出力"]
+    Warning --> Quit{"終了指示があるか"}
+    Quit -->|はい| Exit0
+    Quit -->|いいえ| Output["応答に含まれる結果やエラーを出力"]
+    Output --> Read
+```
+
+`Submit` は空行とコマンドを判定し、数式だけを履歴に追加して `Evaluate` に渡します。`Evaluate` は前回の結果を参照して式を評価し、成功時に結果を表示用に整形して前回値を更新します。評価に失敗した場合はエラーを返します。結果やヘルプは標準出力に、エラーや履歴警告は標準エラー出力に書き込みます。
+
 ## コマンドライン引数のEBNF
 
 実行ファイル名を除き、シェルが分割した引数列を対象とします。引用符で囲んだ終端記号はそれぞれ1個の引数を表します。
